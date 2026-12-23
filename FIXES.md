@@ -36,11 +36,11 @@
 - Why it happened: register, login and `/me` return the whole user document, including the bcrypt `password` field.
 - Fix: added a `toJSON` transform that removes `password` from every serialized user.
 
-## Bug 7: Malformed ids return 500 and leak stack traces
+## Bug 7: Bad input returns 500 and errors leak stack traces
 
 - File: src/middleware/errorHandler.js
-- Why it happened: an invalid ObjectId throws a `CastError` with no status, so it became a 500. The handler also always sent `stack` to the client.
-- Fix: `CastError` now returns 400 "Invalid id", and `stack` is omitted when `NODE_ENV=production`.
+- Why it happened: invalid ids (`CastError`) and over-long descriptions (`ValidationError`) had no status, so they became 500, and every error response included `stack`.
+- Fix: both now return 400, and only a `message` is sent to the client (500 details stay in the server log).
 
 ## Bug 8 (warning): Duplicate index declaration
 
